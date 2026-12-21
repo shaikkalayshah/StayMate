@@ -95,9 +95,15 @@ public final class WorkspaceDao {
     private static final String BALANCE="""
         (SELECT COALESCE(SUM(i.outstanding_amount),0) FROM invoices i WHERE i.property_id=a.property_id AND i.resident_id=a.resident_id AND i.invoice_status<>'CANCELLED') balance
         """;
+    private static void addOccupancy(StayDao.Row row) {
+        var pct=com.staymate.service.ReportPeriod.percent(java.math.BigDecimal.valueOf(row.id("occupied")),
+            java.math.BigDecimal.valueOf(row.id("beds")));
+        row.put("occupancyLabel",pct.stripTrailingZeros().toPlainString());
+    }
+
     public void staff(Map<String,Object> m,User u,long p,String tab,Fields f) throws SQLException {
         boolean owner=u.role().equals("OWNER");
-        m.put("portfolio",d.list("""
+        var portfolio=d.list("""
             SELECT p.property_id,p.property_name,p.city,p.property_type,p.publication_status,
             COUNT(DISTINCT r.room_id) rooms,COUNT(b.bed_id) beds,COALESCE(SUM(b.bed_status='OCCUPIED'),0) occupied,
             (SELECT GROUP_CONCAT(u.full_name SEPARATOR ', ') FROM property_managers pm JOIN users u ON pm.manager_id=u.user_id
@@ -105,7 +111,9 @@ public final class WorkspaceDao {
             FROM properties p LEFT JOIN rooms r ON r.property_id=p.property_id AND r.room_status<>'ARCHIVED'
             LEFT JOIN beds b ON b.room_id=r.room_id WHERE p.property_status='ACTIVE' AND
             """+(owner?"p.owner_id=?":"EXISTS(SELECT 1 FROM property_managers g WHERE g.property_id=p.property_id AND g.manager_id=? AND g.active=1)")+
-            " GROUP BY p.property_id ORDER BY p.property_id DESC LIMIT 100",u.id()));
+            " GROUP BY p.property_id ORDER BY p.property_id DESC LIMIT 100",u.id());
+        portfolio.forEach(WorkspaceDao::addOccupancy);
+        m.put("portfolio",portfolio);
         if(!owner && Set.of("settings","new").contains(tab)) throw new SecurityException();
         if(p==0 || tab.equals("new")) return;
         var property=d.require("""
@@ -121,6 +129,7 @@ public final class WorkspaceDao {
             (SELECT COUNT(*) FROM allocations WHERE property_id=? AND allocation_status='NOTICE_PERIOD') departures
             FROM rooms r LEFT JOIN beds b USING(room_id) WHERE r.property_id=? AND r.room_status<>'ARCHIVED'
             """,p,p,p));
+        addOccupancy((StayDao.Row)m.get("stats"));
         if(tab.equals("settings")) {
             media(m,p);
             m.put("managers",d.list("SELECT m.manager_id,u.full_name FROM property_managers m JOIN users u ON u.user_id=m.manager_id WHERE m.property_id=? AND m.active=1",p));

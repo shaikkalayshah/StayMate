@@ -1,28 +1,2 @@
 <%@ page pageEncoding="UTF-8" %>
-<section class="banner"><div><p>${prop.publication_status} · <c:out value="${prop.city}"/></p>
-<h2><c:out value="${prop.property_name}"/></h2></div><a href="?propertyId=${pid}&amp;tab=rooms">${owner ? 'Add or manage rooms' : 'Manage beds'} →</a></section>
-<div class="metrics">
-  <div>Rooms<strong>${stats.rooms}</strong></div><div>Total beds<strong>${stats.beds}</strong></div>
-  <div>Occupied<strong>${stats.occupied}</strong></div><div>Available<strong>${stats.free}</strong></div>
-</div>
-<div class="columns">
-<section class="tile"><h2>Occupancy</h2>
-<c:choose><c:when test="${stats.beds gt 0}">
-<div class="ring"><canvas id="occupancy" data-values="${stats.occupied},${stats.free},${stats.reserved},${stats.repairs}" aria-label="Bed status distribution" role="img"></canvas>
-<strong><fmt:formatNumber value="${stats.occupied * 100 / stats.beds}" maxFractionDigits="0"/>%</strong></div>
-<div class="legend">Occupied ${stats.occupied} · Available ${stats.free}<br>Reserved ${stats.reserved} · Maintenance ${stats.repairs}</div>
-<script defer src="${base}/webjars/chart.js/4.4.7/dist/chart.umd.js"></script></c:when>
-<c:otherwise>No beds have been created yet.</c:otherwise></c:choose></section>
-<section class="tile"><h2>Front desk</h2>
-<a class="rowlink" href="?propertyId=${pid}&amp;tab=requests">Pending requests <b>${stats.pending} →</b></a>
-<a class="rowlink" href="?propertyId=${pid}&amp;tab=requests&amp;state=APPROVED">Ready for check-in <b>${stats.reserved} →</b></a>
-<a class="rowlink" href="?propertyId=${pid}&amp;tab=residents">Current residents <b>${stats.occupied} →</b></a>
-<a class="rowlink" href="?propertyId=${pid}&amp;tab=departures">Check-out requests <b>${stats.departures} →</b></a></section>
-</div>
-<div class="tile"><h2>My properties · ${portfolio.size()}</h2>
-<c:forEach items="${portfolio}" var="p">
-<div class="property"><div><b>#${p.property_id} · <c:out value="${p.property_name}"/></b> · ${p.property_type} · <c:out value="${p.city}"/>
-<p>${p.publication_status} · ${p.rooms} rooms · ${p.occupied}/${p.beds} beds occupied
-<c:if test="${p.beds gt 0}">(<fmt:formatNumber type="percent" value="${p.occupied/p.beds}"/>)</c:if>
-<br>Manager · <c:out value="${p.managers}" default="Unassigned"/></p></div>
-<a href="?propertyId=${p.property_id}">Select</a></div></c:forEach></div>
+<jsp:include page="dashboard.jsp"/>

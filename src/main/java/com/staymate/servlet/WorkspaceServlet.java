@@ -17,7 +17,7 @@ import java.util.*;
 @MultipartConfig(maxFileSize=5242880,maxRequestSize=5500000)
 public final class WorkspaceServlet extends HttpServlet {
     private static final long serialVersionUID=1L;
-    private static final Set<String> TABS=Set.of("overview","new","settings","rooms","requests","residents","departures");
+    private static final Set<String> TABS=Set.of("reports","overview","new","settings","rooms","requests","residents","departures");
 
     private DBConnection database() { return (DBConnection)getServletContext().getAttribute(DatabaseListener.KEY); }
 
@@ -43,6 +43,7 @@ public final class WorkspaceServlet extends HttpServlet {
         res.getOutputStream().write((byte[])row.get("jpeg"));
     }
 
+    @SuppressWarnings("unchecked")
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         var f=new Fields(req.getParameterMap());
         var user=(User)req.getAttribute("current");
@@ -61,18 +62,23 @@ public final class WorkspaceServlet extends HttpServlet {
                 } else photo(d,user,f.id("id"),res);
                 return;
             }
+            if(f.get("tab").equals("reports") && (user==null || !user.role().equals("OWNER") || !req.getServletPath().equals(user.home())))
+                throw new SecurityException();
             expire(c);
             var queries=new WorkspaceDao(d);
             switch(req.getServletPath()) {
                 case "/properties" -> { view="properties";queries.discover(m,f); }
                 case "/property/details" -> { view="details";queries.listing(m,f); }
                 case "/resident/dashboard" -> {
+                    String section=Operations.TABS.contains(f.get("tab"))?f.get("tab"):"overview";
+                    if(f.get("tab").equals("stay"))section="stay";
+                    m.put("tab",section);
                     view="resident";m.put("email",user.email());m.put("phone",user.phone());
                     queries.resident(m,user.id());
                     m.put("hasAvatar",d.first("SELECT user_id FROM resident_photo_data WHERE user_id=?",user.id())!=null);
                 }
                 default -> {
-                    String tab=TABS.contains(f.get("tab"))?f.get("tab"):"overview";
+                    String tab=Operations.TABS.contains(f.get("tab")) || TABS.contains(f.get("tab"))?f.get("tab"):"overview";
                     var accessible=new UserDao().properties(c,user,0);
                     long p=f.get("propertyId").isEmpty()?(accessible.isEmpty()?0:((Number)accessible.get(0).get("id")).longValue()):f.id("propertyId");
                     if(p>0 && new UserDao().properties(c,user,p).isEmpty()) throw new SecurityException();
@@ -82,11 +88,53 @@ public final class WorkspaceServlet extends HttpServlet {
                     queries.staff(m,user,p,tab,f);
                 }
             }
+            if(user!=null && req.getServletPath().equals(user.home())){
+                long property=((Number)m.getOrDefault("pid",0)).longValue();
+                String section=(String)m.get("tab");
+                var desk=new DeskDao(d,f,user,property,m,section);
+                if(!f.get("image").isBlank()){
+                    byte[] jpeg=desk.image(f.get("image"),f.id("id"));
+                    res.setContentType("image/jpeg");res.getOutputStream().write(jpeg);return;
+                }
+                if("payments".equals(section) && f.values().containsKey("receipt")){
+                    var receipt=desk.verifiedReceipt(f.id("receipt"));
+                    if(receipt==null) {
+                        SecurityFilter.reject(req,res,404,"This receipt is unavailable. Refresh Payments and receipts.");
+                        return;
+                    }
+                    m.put("receipt",receipt);
+                    view="receipt";
+                } else {
+                    desk.load();
+                }
+                if(property>0 && "overview".equals(section) && !user.role().equals("RESIDENT")){
+                    var period=ReportPeriod.read(f);
+                    new AnalyticsDao(d,user,property).dashboard(m,period,!f.get("from").isBlank());
+                }
+                if("reports".equals(section) && property>0){
+                    var reports=new OwnerReports(d,user,property,f);
+                    if(f.yes("export")){
+                        res.setContentType("text/csv;charset=UTF-8");
+                        res.setHeader("Content-Disposition","attachment; filename="+reports.filename());
+                        reports.export(res.getWriter(),((StayDao.Row)m.get("prop")).str("property_name"));
+                        return;
+                    }
+                    reports.load(m,f);
+                } else if(f.yes("export")){
+                    if(!user.role().equals("OWNER") || property==0 || !Set.of("rent","expenses").contains(section))throw new SecurityException();
+                    res.setContentType("text/csv;charset=UTF-8");
+                    res.setHeader("Content-Disposition","attachment; filename=StayMate-"+section+".csv");
+                    Report.write(res.getWriter(),section,(List<StayDao.Row>)m.get("rows"));
+                    return;
+                }
+            }
         } catch(SQLException e) { failure(req,res,e);return; }
         catch(SecurityException e) { SecurityFilter.reject(req,res,403,"This property is not accessible.");return; }
         catch(IllegalArgumentException e) { SecurityFilter.reject(req,res,400,e.getMessage());return; }
         m.forEach(req::setAttribute);
-        req.setAttribute("title","StayMate | "+view);
+        req.setAttribute("workspace",view.equals("staff") || view.equals("resident"));
+        req.setAttribute("title","StayMate | "+(m.containsKey("tab")?m.get("tab"):view));
+        req.setAttribute("submission",UUID.randomUUID().toString());
         req.setAttribute("today",Fields.today());
         req.setAttribute("amenities",PropertyService.AMENITIES);
         req.setAttribute("filters",java.util.Arrays.asList(f.values().getOrDefault("amenity",new String[0])));
@@ -98,8 +146,8 @@ public final class WorkspaceServlet extends HttpServlet {
     private void failure(HttpServletRequest req,HttpServletResponse res,SQLException e) throws IOException,ServletException {
         log("StayMate SQL state "+e.getSQLState()+" code "+e.getErrorCode());
         SecurityFilter.reject(req,res, e.getErrorCode()==1062?409:503,
-            e.getErrorCode()==1062?"That number or reservation is already in use. Refresh and try again.":
-            "Could not complete the operation. Check the database connection and Phase 4–5 grants.");
+            e.getErrorCode()==1062?"This record or submission already exists. Refresh to see the latest status.":
+            "Could not complete the operation. Check the database connection and Phase 6–8 grants.");
     }
 
     @Override protected void doPost(HttpServletRequest req,HttpServletResponse res) throws IOException,ServletException {
@@ -108,7 +156,10 @@ public final class WorkspaceServlet extends HttpServlet {
         Fields f=new Fields(req.getParameterMap());
         try {
             byte[] photo=null;
-            if(f.get("op").equals("avatar")) {
+            if(Set.of("pay","expense","complain").contains(f.get("op")) && req.getContentType()!=null && req.getContentType().startsWith("multipart/")){
+                var part=req.getPart("image");
+                if(part!=null && part.getSize()>0) photo=Photo.read(part);
+            } else if(f.get("op").equals("avatar")) {
                 if(!user.role().equals("RESIDENT")) throw new SecurityException();
                 photo=Photo.read(req.getPart("image"));
             } else if(f.get("op").equals("upload")) {
@@ -120,12 +171,16 @@ public final class WorkspaceServlet extends HttpServlet {
                 expire(c);
                 c.setAutoCommit(false);
                 try {
-                    result=new StayService(new StayDao(c)).execute(user,f,photo);
+                    var dao=new StayDao(c);
+                    result=f.yes("desk")?new Operations(dao,user,f,photo).execute():new StayService(dao).execute(user,f,photo);
                     c.commit();
                 } catch(SQLException | RuntimeException e) { c.rollback();throw e; }
             }
+            if(f.yes("desk") && f.get("op").equals("changePassword")){
+                req.getSession().invalidate();res.sendRedirect(req.getContextPath()+"/login");return;
+            }
             req.getSession().setAttribute("notice",result.message());
-            res.sendRedirect(req.getContextPath()+user.home()+"?tab="+result.tab()+(result.property()>0?"&propertyId="+result.property():""));
+            res.sendRedirect(req.getContextPath()+user.home()+"?tab="+result.tab()+(result.tab().equals("menu") && !f.get("day").isEmpty()?"&day="+f.date("day"):result.tab().equals("expenses")?"&month="+java.time.YearMonth.from(f.date("date")):"")+(result.property()>0?"&propertyId="+result.property():""));
         } catch(SQLException e) { failure(req,res,e); }
         catch(SecurityException e) { SecurityFilter.reject(req,res,403,"This action is restricted."); }
         catch(IllegalArgumentException e) { SecurityFilter.reject(req,res,400,e.getMessage()); }
