@@ -1,0 +1,24 @@
+StayMate Phase 3 update for the Phase 2 Eclipse project.
+Open StayMate/docs/phase3.md first. Only run database/phase3-access.sql.
+Replace pom.xml, add docs/phase3.md and database/phase3-access.sql, then merge these source files.
+
+Add StayMate/src/main/java/com/staymate/dao/ResetDao.java
+Add StayMate/src/main/java/com/staymate/dao/UserDao.java
+Add StayMate/src/main/java/com/staymate/filter/SecurityFilter.java
+Replace StayMate/src/main/java/com/staymate/listener/DatabaseListener.java
+Add StayMate/src/main/java/com/staymate/model/User.java
+Add StayMate/src/main/java/com/staymate/service/AuthenticationService.java
+Add StayMate/src/main/java/com/staymate/service/ResetDelivery.java
+Add StayMate/src/main/java/com/staymate/servlet/auth/AuthServlet.java
+Add StayMate/src/main/java/com/staymate/util/AttemptLimiter.java
+Add StayMate/src/main/java/com/staymate/util/PasswordUtil.java
+Add StayMate/src/main/webapp/META-INF/context.xml
+Add StayMate/src/main/webapp/WEB-INF/views/auth/account.jsp
+Add StayMate/src/main/webapp/WEB-INF/views/auth/error.jsp
+Replace StayMate/src/main/webapp/WEB-INF/views/common/header.jspf
+Add StayMate/src/main/webapp/WEB-INF/views/error/server.jsp
+Replace StayMate/src/main/webapp/WEB-INF/web.xml
+Add StayMate/src/main/webapp/assets/css/account.css
+Add StayMate/src/main/webapp/assets/js/account.js
+Replace StayMate/src/main/webapp/index.jsp
+Add StayMate/src/test/java/com/staymate/AuthenticationTest.java

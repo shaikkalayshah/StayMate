@@ -1,0 +1,13 @@
+<%@ page pageEncoding="UTF-8" %>
+<s:action op="room" label="${empty room ? 'Create room and beds' : 'Save room'}">
+<div class="fields">
+<c:choose><c:when test="${empty room}"><s:field name="number" label="Room number"/><s:choices name="capacity" label="Sharing / bed capacity" items="1,2,3,4,5,6"/></c:when>
+<c:otherwise><input type="hidden" name="room" value="${room.room_id}"><input type="hidden" name="number" value="<c:out value='${room.room_number}'/>"></c:otherwise></c:choose>
+<s:field name="floor" type="number" label="Floor (0 = ground)" value="${room.floor_number}"/>
+<s:field name="rent" type="number" label="Monthly rent per bed (₹)" value="${room.monthly_rent}"/>
+<s:field name="deposit" type="number" label="Deposit per bed (₹)" value="${empty room?policy.default_security_deposit:room.security_deposit}"/>
+<s:field name="description" label="Description" optional="yes" value="${room.description}"/>
+</div>
+<div class="chips"><label><input type="checkbox" name="ac" value="1" ${room.ac_available ? 'checked' : ''}> Air conditioning</label>
+<label><input type="checkbox" name="bath" value="1" ${room.attached_bathroom ? 'checked' : ''}> Attached bathroom</label></div>
+</s:action>

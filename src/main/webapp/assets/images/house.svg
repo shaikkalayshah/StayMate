@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 340" fill="#27272A">
+<defs>
+ <g id="window"><rect width="40" height="52" rx="2"/><path fill="#FDBA74" d="M4 4h14v30H4zM22 4h14v30H22z"/><path d="M-5 37h50" stroke="#FFF7ED" stroke-width="3"/></g>
+ <g id="row"><use href="#window"/><use href="#window" x="65"/><use href="#window" x="130"/></g>
+</defs>
+<circle cx="305" cy="164" r="149" fill="#FFEDD5"/><circle fill="#FDBA74" cx="393" cy="86" r="42"/>
+<path fill="#FDBA74" d="M96 135h289v158H96z"/><path d="M91 128h300v10H91z"/>
+<path fill="#EA580C" d="M131 77h210v216H131z"/><path d="M124 68h224v12H124zM145 44h47v24h-47z"/>
+<path fill="#FFF7ED" d="M143 80h184v212H143z"/>
+<use href="#row" x="150" y="94"/><use href="#row" x="150" y="161"/>
+<use href="#window" x="150" y="228"/><use href="#window" x="280" y="228"/>
+<path d="M209 293v-69h53v69z"/><path fill="#C2410C" d="M214 293v-64h43v64z"/><circle cx="249" cy="263" r="3" fill="#FFF7ED"/>
+<path d="M134 145h204v6H134zM134 212h204v6H134zM45 293h415v4H45z"/>
+<g fill="#C2410C"><ellipse cx="65" cy="217" rx="27" ry="49"/><ellipse cx="413" cy="195" rx="36" ry="62"/></g>
+<path d="M65 295v-78m348 78v-98m0 37 16-17M65 243l-10-12" stroke="#27272A" stroke-width="5"/>
+</svg>

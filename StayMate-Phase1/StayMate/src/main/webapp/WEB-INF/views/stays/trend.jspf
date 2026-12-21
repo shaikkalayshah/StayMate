@@ -1,0 +1,10 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="chartBox"><canvas data-chart="${chartType}" aria-label="Monthly totals in rupees. Exact values in the following table." role="img"></canvas></div>
+<details class="values" open><summary>Monthly figures</summary>
+<table><thead><tr><th>Month</th><c:if test="${chartType ne 'expenses'}"><th>Income</th></c:if><c:if test="${chartType ne 'rent'}"><th>Expenses</th></c:if><c:if test="${chartType eq 'cash'}"><th>Net</th></c:if></tr></thead>
+<tbody><c:forEach items="${series}" var="monthRow">
+<tr data-income="${monthRow.income}" data-spending="${monthRow.spending}"><th scope="row">${monthRow.label}</th>
+<c:if test="${chartType ne 'expenses'}"><td>₹${monthRow.income}</td></c:if>
+<c:if test="${chartType ne 'rent'}"><td>₹${monthRow.spending}</td></c:if>
+<c:if test="${chartType eq 'cash'}"><td>₹${monthRow.net}</td></c:if>
+</tr></c:forEach></tbody></table></details>

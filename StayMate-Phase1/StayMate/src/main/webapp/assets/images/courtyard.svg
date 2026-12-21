@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 192" fill="none">
+<defs>
+ <pattern width="33" height="35" patternUnits="userSpaceOnUse" id="windows"><rect x="7" y="5" width="18" height="21" rx="2" fill="#562c26"/><path d="M16 5v21M7 15h18" stroke="#fb9d54" stroke-width="2"/><rect x="5" y="24" width="22" height="3" fill="#fff1d5"/></pattern>
+ <pattern id="side" width="24" height="35" patternUnits="userSpaceOnUse"><rect x="7" y="6" width="10" height="20" fill="#8a331a"/></pattern>
+ <g id="tree"><path d="M0 0v-19" stroke="#382623" stroke-width="4"/><rect x="-14" y="-72" width="28" height="58" rx="14" fill="#362927"/><path d="M0-62v43M0-40l8-10M0-31l-8-10" stroke="#df854c" stroke-width="2"/></g>
+</defs>
+<circle cx="322" cy="100" r="90" fill="#f87c2c"/><circle cx="322" cy="100" r="75" fill="#FFB46B"/>
+<path fill="#ee7224" d="M4 192v-23h39v-29h27v-30h40v13h42V82h45v110zm315 0V108h45v17h19V85h31v33h38v74"/>
+<path d="M101 69h61m-45-8h21m235-6h54m-39 7h17" stroke="#ffce94" stroke-width="3" stroke-linecap="round"/>
+<path d="m124 43 8 4 8-4m200-11 8 4 8-4m-24 10 6 3 6-3" stroke="#643721" stroke-width="2" stroke-linecap="round"/>
+<path fill="#e5803d" d="M120 192v-90h65V68h49v124z"/><path fill="#ffd6a2" d="M113 192v-86h85v86z"/>
+<path d="M115 109h73v73h-73z" fill="url(#windows)"/>
+<path fill="#ffe7c6" d="M254 191V76h104v115z"/><path fill="#f29548" d="M357 77h28v115h-28z"/>
+<path d="M275 80h80v94h-80z" fill="url(#windows)"/>
+<path d="M281 106h79m-79 35h79" stroke="#633326" stroke-width="4"/>
+<path fill="#d96220" d="M259 49h32v143h-32z"/><path d="M258 51h34v140h-34z" fill="url(#side)"/>
+<path fill="#fff2da" d="M184 49h78v143h-78z"/><path d="M192 61h61v71h-61z" fill="url(#windows)"/>
+<path d="M175 49h123M101 104h81m109-28h101" stroke="#342523" stroke-width="7"/>
+<path d="M195 44V29h42v15m81 28V60h23v12" fill="#492722"/>
+<path d="M206 192v-33a17 17 0 0 1 34 0v33z" fill="#452c23"/><path d="M223 144v49m-15-30h31" stroke="#f1a450" stroke-width="2"/>
+<path d="M180 135h86" stroke="#de681f" stroke-width="5"/>
+<use href="#tree" x="96" y="190"/><use href="#tree" x="164" y="192"/><use href="#tree" x="378" y="192"/><use href="#tree" x="413" y="192"/>
+<path fill="#332624" d="M65 192a17 17 0 0 1 29-12 23 23 0 0 1 41-4 22 22 0 0 1 35 16zm219 0a20 20 0 0 1 31-17 24 24 0 0 1 46 3 20 20 0 0 1 34 14z"/>
+</svg>

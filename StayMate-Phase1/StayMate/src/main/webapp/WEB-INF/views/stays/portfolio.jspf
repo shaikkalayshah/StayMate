@@ -1,0 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="board holdings"><div class="boardTop"><h2>${owner?'My properties':'Assigned properties'} · ${portfolio.size()}</h2><small>Live occupancy</small></div>
+<c:forEach items="${portfolio}" var="building">
+<a class="comparison" href="?propertyId=${building.property_id}&amp;tab=${tab}">
+<span><b><c:out value="${building.property_name}"/></b><small><c:out value="${building.city}"/> · ${building.rooms} rooms · <c:out value="${building.managers}" default="No assigned manager"/></small></span>
+<progress aria-label="Occupied beds" value="${building.occupied}" max="${building.beds gt 0?building.beds:1}"></progress>
+<span>${building.occupied}/${building.beds} beds · ${building.occupancyLabel}%</span>
+</a></c:forEach></section>

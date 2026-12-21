@@ -1,0 +1,19 @@
+<%@ page pageEncoding="UTF-8" %>
+<form class="tile filter" method="get"><input type="hidden" name="tab" value="${tab}">
+<c:if test="${pid gt 0}"><input type="hidden" name="propertyId" value="${pid}"></c:if>
+<div class="fields">
+<c:if test="${tab eq 'rent' or tab eq 'payments'}">
+<s:field name="q" label="Resident, property or invoice" value="${param.q}" optional="yes"/>
+<s:field name="due" label="Due on" type="date" value="${param.due}" optional="yes"/>
+<s:choices name="state" label="Status" any="Any status" items="${tab eq 'rent'?'UNPAID,PARTIALLY_PAID,OVERDUE,PAID,CANCELLED':'PENDING_VERIFICATION,VERIFIED,REJECTED,REVERSED'}" value="${param.state}"/>
+</c:if>
+<c:if test="${tab ne 'expenses'}"><s:field name="room" label="Room" value="${param.room}" optional="yes"/></c:if>
+<c:if test="${tab ne 'complaints'}"><s:field name="month" type="month" label="Month" optional="yes" value="${tab eq 'expenses'?month:param.month}"/></c:if>
+<c:if test="${tab eq 'expenses'}"><s:choices name="category" label="Category" items="${kinds}" any="All" value="${param.category}"/></c:if>
+<c:if test="${tab eq 'complaints'}">
+<s:choices name="category" label="Category" items="${categories}" any="All" value="${param.category}"/>
+<s:choices name="priority" label="Priority" items="LOW,MEDIUM,HIGH,URGENT" any="All" value="${param.priority}"/>
+<s:choices name="state" label="Status" items="OPEN,ASSIGNED,IN_PROGRESS,RESOLVED,CLOSED,REOPENED" any="All" value="${param.state}"/>
+</c:if></div>
+<div class="line start mt-3"><button>Filter</button><a href="?tab=${tab}${suffix}">Clear</a>
+<c:if test="${owner and (tab eq 'expenses' or tab eq 'rent')}"><button class="csv" name="export" value="1">Export CSV</button></c:if></div></form>

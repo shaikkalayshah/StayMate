@@ -1,0 +1,80 @@
+<%@ page pageEncoding="UTF-8" %>
+<h2>${tab eq 'departures' ? 'Check-outs' : tab eq 'requests' ? 'Accommodation requests' : 'Resident directory'}</h2>
+<c:if test="${tab eq 'residents'}"><a href="?propertyId=${pid}&amp;tab=requests&amp;state=APPROVED">Pending check-ins →</a></c:if>
+<c:if test="${tab ne 'departures'}">
+<form class="tile fields">
+<input type="hidden" name="tab" value="${tab}"><input type="hidden" name="propertyId" value="${pid}">
+<s:field name="q" label="Search name or contact" optional="yes" value="${param.q}"/>
+<s:choices name="state" value="${param.state}" label="Status" any="All" items="${tab eq 'requests' ? 'PENDING,APPROVED,REJECTED,CANCELLED,EXPIRED,COMPLETED' : 'ACTIVE,NOTICE_PERIOD,TRANSFERRED,CHECKED_OUT'}"/>
+<c:if test="${tab eq 'residents'}"><s:choices name="sort" label="Order" items="recent,name" value="${param.sort}"/></c:if>
+<button>Search</button></form></c:if>
+<c:if test="${empty requests and empty directory and empty departures}"><div class="tile">No matching records.</div></c:if>
+<c:forEach items="${requests}" var="r"><section class="tile">
+<div class="line"><h3>#${r.request_id} · <c:out value="${r.full_name}"/></h3><span class="pill">${r.request_status}</span></div>
+<p><c:out value="${r.phone}"/> · <c:out value="${r.email}"/></p>
+<p>Arrival ${r.expected_check_in_date} · <c:out value="${r.expected_duration}"/> · ${r.preferred_sharing_type} sharing
+ · ₹${r.minimum_rent} – ₹${r.maximum_rent}</p>
+<p><c:out value="${r.message}"/><c:out value="${r.decision_reason}"/></p>
+<c:if test="${r.request_status eq 'PENDING'}">
+<c:choose><c:when test="${not empty available}">
+<s:action op="approve" label="Approve &amp; reserve" confirm="Reserve this bed now?"><input type="hidden" name="request" value="${r.request_id}"><s:beds/></s:action>
+</c:when><c:otherwise>No free beds right now.</c:otherwise></c:choose>
+<details><summary>Decline request</summary>
+<s:action op="reject" label="Reject request"><input type="hidden" name="request" value="${r.request_id}"><s:field name="reason" label="Reason for rejection"/></s:action></details></c:if>
+<c:if test="${r.request_status eq 'APPROVED'}">
+<p><b>Bed <c:out value="${r.bed_number}"/></b> · Held until ${r.deadline} IST</p>
+<details><summary>Confirm check-in</summary>
+<s:action op="checkin" label="Check in and issue invoice" confirm="Confirm the agreed amounts and check in this resident?">
+<input type="hidden" name="request" value="${r.request_id}">
+<div class="fields">
+<s:field name="joining" label="Joining today" type="date" value="${today}"/>
+<s:field name="expected" label="Expected departure (optional)" type="date" optional="yes"/>
+<s:field name="rent" type="number" label="Agreed monthly rent (₹)" value="${r.monthly_rent}"/>
+<s:field name="deposit" type="number" label="Agreed deposit (₹)" value="${r.security_deposit}"/>
+<s:field name="received" type="number" label="Deposit received (₹)" value="0"/>
+</div>
+<label><input type="checkbox" name="verified" value="1" required> I verified the resident’s identity and confirmed the bed.</label>
+</s:action></details></c:if>
+</section></c:forEach>
+<c:forEach items="${directory}" var="a"><section class="tile">
+<div class="line"><h3>#${a.resident_id} · <c:out value="${a.full_name}"/></h3><span class="pill">${a.allocation_status}</span></div>
+<p><c:out value="${a.phone}"/> · <c:out value="${a.email}"/></p>
+<p>Room <c:out value="${a.room_number}"/> · Bed <c:out value="${a.bed_number}"/> · ${a.joining_date} – <c:out value="${a.actual_checkout_date}" default="Present"/></p>
+<p>Rent ₹${a.agreed_monthly_rent} · Deposit ₹${a.agreed_security_deposit} · Outstanding ₹${a.balance}</p>
+<c:if test="${not empty a.active_bed}">
+<details><summary>Resident details</summary>
+<p>Verification · <c:out value="${a.verification_status}" default="Pending"/> · <c:out value="${a.occupation}"/> <c:out value="${a.organization_name}"/></p>
+<p>Emergency contact · <c:out value="${a.emergency_contact_name}" default="Not provided"/> <c:out value="${a.emergency_contact_phone}"/></p>
+<p>Notice ${a.notice_period_days} days · Expected departure <c:out value="${a.expected_checkout_date}" default="Open"/></p></details>
+</c:if>
+<c:if test="${a.allocation_status eq 'ACTIVE' and not empty available}"><details><summary>Transfer bed</summary>
+<p>Effective today. The deposit follows the resident. The agreed rent applies to future invoices.</p>
+<s:action op="transfer" label="Confirm transfer" confirm="Release the current bed and transfer this resident?">
+<input type="hidden" name="allocation" value="${a.allocation_id}"><s:beds/>
+<s:field name="rent" label="New monthly rent (₹)" type="number" value="${a.agreed_monthly_rent}"/>
+</s:action></details></c:if></section></c:forEach>
+<c:forEach items="${departures}" var="a"><section class="tile">
+<div class="line"><h3><c:out value="${a.full_name}"/> · <c:out value="${a.bed_number}"/></h3><span class="pill">${a.request_status}</span></div>
+<p>Requested for ${a.requested_checkout_date} · Notice ${a.notice_period_days} days · ${a.notice_period_status}</p>
+<p><c:out value="${a.reason}"/></p>
+<p>Invoiced balance ₹${a.balance} · Agreed deposit ₹${a.agreed_security_deposit} · Held ₹${a.held}</p>
+<c:choose><c:when test="${a.request_status eq 'PENDING'}">
+<details><summary>Review settlement</summary>
+<p>Rent is prorated through today inclusive. Outstanding rent stays on the account. Check pending charges before confirming.</p>
+<s:action op="finish" label="Settle and release bed" confirm="Close this stay and release the bed?">
+<input type="hidden" name="checkout" value="${a.checkout_request_id}">
+<div class="fields">
+<c:choose><c:when test="${owner}"><s:field name="deduction" label="Approved deduction (₹)" type="number" value="0"/></c:when>
+<c:otherwise><input type="hidden" name="deduction" value="0"></c:otherwise></c:choose>
+<s:field name="refund" label="Already refunded (₹)" type="number" value="0"/>
+<s:field name="reference" label="Reference if refunded" optional="yes"/>
+<s:field name="reason" label="Settlement and deduction reasons"/>
+</div>
+<output data-held="${a.held}">Refund pending ₹${a.held}</output>
+<c:if test="${a.notice_period_status eq 'SHORT'}"><label><input type="checkbox" name="waive" value="1" required> Approve shorter notice</label></c:if>
+</s:action></details>
+<details><summary>Decline</summary><s:action op="decline" label="Decline check-out"><input type="hidden" name="checkout" value="${a.checkout_request_id}"><s:field name="reason" label="Decision reason"/></s:action></details>
+</c:when><c:otherwise><p><c:out value="${a.decision_reason}"/></p>
+<c:if test="${a.request_status eq 'COMPLETED'}"><p>Deducted ₹${a.deduction} · Refunded ₹${a.refunded} · Refund pending ₹${a.refund_due} · Rent credit ₹${a.rent_credit}</p></c:if>
+</c:otherwise></c:choose>
+</section></c:forEach><s:pager/>

@@ -1,0 +1,19 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:if test="${tenant}"><a href="?tab=stay" class="${tab eq 'stay'?'on':''}">My accommodation</a></c:if>
+<p class="eyebrow divider">Money</p>
+<a href="?tab=rent${suffix}" class="${tab eq 'rent'?'on':''}">Rent &amp; invoices</a>
+<a href="?tab=payments${suffix}" class="${tab eq 'payments'?'on':''}">Payments &amp; receipts</a>
+<a href="?tab=deposits${suffix}" class="${tab eq 'deposits'?'on':''}">Deposits</a>
+<c:if test="${owner}"><a href="?tab=expenses${suffix}" class="${tab eq 'expenses'?'on':''}">Expenses &amp; reports</a></c:if>
+<c:if test="${not tenant or living}">
+<p class="eyebrow divider">Daily life</p>
+<a href="?tab=complaints${suffix}" class="${tab eq 'complaints'?'on':''}">Complaints</a>
+<a href="?tab=menu${suffix}" class="${tab eq 'menu'?'on':''}">Food menu</a>
+<a href="?tab=absences${suffix}" class="${tab eq 'absences'?'on':''}">Leave requests</a>
+<a href="?tab=visits${suffix}" class="${tab eq 'visits'?'on':''}">Visitors</a>
+<a href="?tab=notices${suffix}" class="${tab eq 'notices'?'on':''}">Announcements</a>
+</c:if>
+<c:if test="${owner}"><a href="?tab=policy${suffix}" class="${tab eq 'policy'?'on':''}">Fees &amp; visiting hours</a></c:if>
+<c:if test="${tenant}"><p class="eyebrow divider">Personal</p>
+<a href="?tab=inbox" class="${tab eq 'inbox'?'on':''}">Notifications · ${unread}</a>
+<a href="?tab=account" class="${tab eq 'account'?'on':''}">Profile &amp; settings</a></c:if>

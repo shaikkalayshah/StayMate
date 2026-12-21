@@ -1,0 +1,49 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:set var="adding" value="${tab eq 'new'}"/>
+<c:if test="${not adding}"><section class="tile"><div class="line">
+<h2>Listing · ${prop.publication_status}</h2>
+<c:if test="${prop.publication_status eq 'PUBLISHED'}"><a href="${base}/property/details?id=${pid}">View listing</a></c:if>
+<s:action op="${prop.publication_status eq 'PUBLISHED' ? 'unpublish' : 'publish'}" label="${prop.publication_status eq 'PUBLISHED' ? 'Unpublish' : 'Publish'}" confirm="Change public visibility?"/>
+<s:action op="archive" label="Archive" kind="quiet" confirm="Archive this property and end its manager assignments?"/></div></section></c:if>
+<section class="tile"><h2>${adding ? 'Add property' : 'Property details'}</h2>
+<s:action op="${adding ? 'create' : 'edit'}" label="${adding ? 'Create draft' : 'Save changes'}">
+<div class="fields">
+<s:field name="name" label="Property name" value="${prop.property_name}"/>
+<s:choices name="type" label="Property type" items="PG,HOSTEL,CO_LIVING,SHARED_ACCOMMODATION" value="${prop.property_type}"/>
+<s:choices name="category" label="Accommodation" items="MIXED,MEN,WOMEN" value="${prop.accommodation_category}"/>
+<s:field name="address" label="Address" value="${prop.address_line}"/>
+<s:field name="locality" label="Locality" value="${prop.locality}"/>
+<s:field name="city" label="City" value="${prop.city}"/>
+<s:field name="state" label="State" value="${prop.state}"/>
+<s:field name="pin" label="PIN code" value="${prop.pin_code}"/>
+<s:field name="phone" label="Public phone (optional)" optional="yes" value="${prop.contact_phone}"/>
+<s:field name="email" label="Public email (optional)" type="email" optional="yes" value="${prop.contact_email}"/>
+<s:field name="floors" type="number" label="Floors" value="${adding ? 1 : prop.total_floors}"/>
+<s:field name="arrival" type="time" label="Check-in" value="${empty prop.check_in_time ? '10:00' : prop.check_in_time}"/>
+<s:field name="departure" type="time" label="Check-out" value="${empty prop.check_out_time ? '09:00' : prop.check_out_time}"/>
+<s:field name="expiry" type="number" label="Reservation hours" value="${adding ? 48 : prop.reservation_expiry_hours}"/>
+<s:field name="notice" type="number" label="Notice days" value="${adding ? 30 : prop.default_notice_period_days}"/>
+<s:field name="due" type="number" label="Rent due day (1–28)" value="${adding ? 5 : prop.rent_due_day}"/>
+</div>
+<label>Description<textarea name="description"><c:out value="${prop.description}"/></textarea></label>
+<label>House rules<textarea name="rules"><c:out value="${prop.house_rules}"/></textarea></label>
+<label>Check-in requirements<textarea name="requirements"><c:out value="${prop.check_in_requirements}"/></textarea></label>
+<fieldset><legend>Facilities</legend><div class="chips">
+<label><input type="checkbox" name="food" value="1" ${prop.food_available ? 'checked' : ''}> Meals available</label>
+<c:forEach items="${amenities}" var="a"><label><input type="checkbox" name="amenity" value="${a}" ${not empty extras and extras.contains(a) ? 'checked' : ''}> ${a}</label></c:forEach>
+</div></fieldset>
+</s:action></section>
+<c:if test="${not adding}">
+<section class="tile"><h2>Property photographs</h2>
+<p>Up to 10 files · JPG, PNG or WebP · 5 MB each. Upload only photos you can share publicly.</p>
+<div class="fields"><c:forEach items="${photos}" var="im"><div><img class="thumb" alt="Property photo" src="${base}/photo?id=${im.image_id}">
+<div class="line"><c:choose><c:when test="${im.is_primary}">Cover</c:when><c:otherwise>
+<s:action op="cover" label="Set cover"><input type="hidden" name="photo" value="${im.image_id}"/></s:action></c:otherwise></c:choose>
+<s:action op="removePhoto" label="Remove" kind="quiet" confirm="Remove this photo?"><input type="hidden" name="photo" value="${im.image_id}"/></s:action></div></div></c:forEach></div>
+<s:action op="upload" label="Add photo"><input aria-label="Photo" type="file" name="image" accept=".jpg,.jpeg,.png,.webp" required></s:action>
+</section>
+<section class="tile"><h2>Manager access</h2>
+<c:forEach items="${managers}" var="m"><div class="line"><c:out value="${m.full_name}"/>
+<s:action op="revoke" label="Revoke" kind="quiet" confirm="Remove this manager from this property?"><input type="hidden" name="manager" value="${m.manager_id}"></s:action></div></c:forEach>
+<s:action op="assign" label="Assign manager"><s:field name="email" label="Existing manager email" type="email"/></s:action></section>
+</c:if>

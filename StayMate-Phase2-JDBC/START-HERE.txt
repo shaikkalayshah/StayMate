@@ -1,0 +1,32 @@
+StayMate • Phase 2.4 • Local JDBC check
+=======================================
+
+This is an update for your working Phase 1 Eclipse project. It has no sample database, target folder, .gitkeep files or credentials. Keep your existing MySQL data. No import of a second Eclipse project is needed.
+
+1. Stop Tomcat in Eclipse and save your work. Extract the ZIP outside your project. Back up any local edits to pom.xml, HelloServlet.java and hello.jsp. Those are the only existing source files this update changes.
+2. Copy the CONTENTS of the extracted StayMate folder into
+   C:\STAYMATE2\StayMate-Phase1\StayMate
+   Merge src and database. Replace the three Phase 1 files listed above if unchanged. If you customized them, merge your changes first. Do not create a nested StayMate folder.
+3. In MySQL Workbench, connect as your local database administrator. Use Ctrl+Shift+O to open database\phase2-access.sql. Execute once. Save the generated password privately from the first result grid. Copy only the password cell without headings or extra quotation marks. The account has SELECT on beds.bed_id only. Never share the password or a screenshot of it. Do not re-run schema.sql or sample-data.sql.
+4. In Eclipse select StayMate, press F5, then Alt+F5. Select StayMate and update the Maven configuration. Allow dependencies to download. Use Project > Clean > StayMate with automatic builds enabled. Avoid running a separate Maven clean between the Eclipse build and publication.
+5. Double-click Tomcat v10.1 under Servers. In Overview choose Open launch configuration > Environment > New. Name the variable STAYMATE_DB_PASSWORD and set its value to the generated password. Keep the inherited environment. Add STAYMATE_DB_PORT only for a non-default MySQL port. Default MySQL port is 3306. Do not use HTTP port 8081 here. Apply and close. Keep the launch configuration local and private. Eclipse may store its variables as plain text in workspace metadata. Do not export or commit this configuration.
+6. Publish StayMate, then start Tomcat. Visit http://localhost:8081/StayMate/hello and click Run check again. Expect Served, Rendered, Loaded and Connected. Stopping and starting Tomcat reloads the environment.
+
+Checks and troubleshooting
+--------------------------
+Setup needed means the password is missing or the port is invalid. Check the Tomcat launch configuration, not the Maven build configuration. Restart Tomcat.
+Unavailable means the database query failed. Check MySQL is running, confirm the port with SELECT @@port; and review the Eclipse console. Error 1045 usually means incorrect credentials. 1142 or 1143 indicates missing privileges. 1146 indicates a missing table. The pool requires TLS for local connections. Verify the server supports TLS if the connection fails.
+If CREATE USER reports the account already exists, do not delete it. Use the existing password if you created that account. Check the grant with SHOW GRANTS FOR 'staymate_check'@'localhost';. If the grant alone failed, execute only the GRANT statement as an administrator.
+If the page still says Phase 01, confirm the files were merged into the correct folder and republish in Eclipse. For missing Hikari classes, update Maven, check Maven Dependencies under Deployment Assembly and republish.
+A local test can be run with mvn verify from the existing project. Five unit tests should pass. For an optional offline test only on a dedicated development instance, stop MySQL and click Run check again. Expect Unavailable. Restart MySQL, wait for readiness and retry. No database reset is needed.
+
+How it works
+------------
+The Maven POM adds HikariCP and a Java logging adapter. Connector/J is already present. Packages under com.staymate are organized as follows.
+listener.DatabaseListener creates a single pool for the web app and closes it when Tomcat undeploys the app.
+util.DBConnection validates the port, limits the pool to five connections and requests UTC sessions. The JDBC host is local and the schema is staymate_db.
+dao.DatabaseCheckDao borrows a connection and executes a prepared SELECT on the beds table. Try-with-resources releases the result, statement and connection. An empty table is valid.
+service.DatabaseCheckService provides safe status messages. servlet.publicview.HelloServlet sends the status to WEB-INF/views/public/hello.jsp.
+util.DBConnectionTest covers default ports, invalid input and missing credentials.
+
+This diagnostic is for local development. Phase 3 authentication is separate. Future operations will require additional scoped privileges. For remote deployment configure verified TLS server identity and private secret storage before use.

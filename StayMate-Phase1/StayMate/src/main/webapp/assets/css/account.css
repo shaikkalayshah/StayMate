@@ -1,0 +1,33 @@
+nav {display:flex;gap:16px;align-items:center}
+nav a,nav a:hover {color:white;text-decoration:none;font-weight:600}
+nav .join {border:1px solid var(--accent);border-radius:9px;color:var(--accent);padding:8px 14px}
+nav a:hover {text-decoration:underline}
+.account {max-width:520px;padding:2rem 16px;margin:auto}
+.account.wide {max-width:710px}
+.account h1 {font-size:clamp(1.8rem,5vw,2.15rem);letter-spacing:-.04em;line-height:1.15;margin-bottom:8px}
+.account h2 {font-size:1.14rem;margin:24px 0 10px}
+.account p {color:var(--text-secondary);line-height:1.55}
+.account a {color:var(--primary-hover);font-weight:600}
+.account .panel {padding:clamp(20px,5vw,36px);overflow-wrap:anywhere}
+.account label,.account legend {display:block;font-weight:600;font-size:.92rem;margin-bottom:6px;float:none}
+.account form {display:grid;gap:16px}
+.account .form-control {border:1px solid #a1a1aa;min-height:46px;border-radius:9px;padding:10px 12px}
+.account .form-control:focus {border-color:var(--primary-hover);box-shadow:0 0 0 3px var(--highlight)}
+.secret {position:relative}
+.secret input.form-control {padding-right:74px}
+.secret button {position:absolute;top:1px;bottom:1px;right:2px;background:white;color:var(--primary-hover);border:0;border-radius:8px;font-weight:650;padding:0 12px}
+.account .role {display:flex;gap:10px}
+.role label {padding:12px 9px;border:1px solid var(--border);border-radius:10px;flex:1;cursor:pointer;margin:0}
+.role label:has(:checked) {background:var(--highlight);border-color:var(--primary)}
+.account input {accent-color:var(--primary-hover)}
+.account .accept {display:flex;gap:10px;font-weight:400}
+.accept input {height:20px;width:18px;flex-shrink:0}
+.note {background:var(--background);padding:12px 16px;border-left:4px solid var(--success);border-radius:8px;margin:16px 0}
+.note.bad {border-color:var(--danger)}
+.account .eyebrow {color:var(--primary-hover);margin-bottom:10px}
+.account .split {display:flex;gap:12px;flex-wrap:wrap}
+.split>div {flex:1 1 215px}
+.account .summary {background:var(--highlight);padding:20px;border-radius:12px}
+.property {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--border)}
+.account .summary p:last-child {margin-bottom:0}
+@media(max-width:480px){.brand{font-size:1.17rem}.brand svg{width:25px;margin-right:5px}nav{gap:10px;font-size:.87rem}nav .join{padding:8px}.role label{font-size:.84rem}.account{padding-block:16px}}

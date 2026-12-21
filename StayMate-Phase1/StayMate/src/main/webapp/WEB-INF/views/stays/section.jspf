@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="module">
+<jsp:include page="desk/${tab}.jsp"/>
+<c:if test="${not empty number}">
+<c:if test="${empty rows}"><div class="tile empty">No records to show.</div></c:if>
+<c:if test="${number gt 1 or more}"><div class="line">
+<c:if test="${number gt 1}"><button type="button" data-page="${number-1}">Previous</button></c:if>
+Page ${number}<c:if test="${more}"><button type="button" data-page="${number+1}">Next</button></c:if></div></c:if>
+</c:if></section>

@@ -1,0 +1,12 @@
+<%@ page pageEncoding="UTF-8" %>
+<s:task op="saveMeal" label="Save draft">
+<c:choose><c:when test="${empty meal}">
+<div class="fields"><s:field name="day" label="Menu date" type="date" value="${today}"/><s:choices name="meal" label="Meal" items="${meals}"/></div>
+<p>A draft replaces the same date and meal. Publish the week to show changes.</p></c:when><c:otherwise>
+<input type="hidden" name="day" value="${meal.menu_date}"><input type="hidden" name="meal" value="${meal.meal_type}">
+</c:otherwise></c:choose>
+<s:field name="items" label="Food items" value="${meal.food_items}"/>
+<div class="fields"><s:field name="start" label="Starts" type="time" value="${meal.serving_start_time}"/>
+<s:field name="end" label="Ends" type="time" value="${meal.serving_end_time}"/>
+<s:choices name="availability" label="Availability" items="AVAILABLE,UNAVAILABLE" value="${meal.availability_status}"/></div>
+<s:field name="diet" label="Dietary information (optional)" optional="yes" value="${meal.dietary_information}"/></s:task>

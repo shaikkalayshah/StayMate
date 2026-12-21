@@ -1,0 +1,10 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="board capacity">
+<div class="boardTop"><h2>Occupancy</h2><a href="?tab=rooms${suffix}">${stats.beds} beds →</a></div>
+<c:choose><c:when test="${stats.beds gt 0}">
+<div class="distribution">
+<div class="wheel"><canvas data-chart="occupancy" role="img" aria-label="Live occupancy by bed status. Counts follow."></canvas>
+<strong>${stats.occupancyLabel}%</strong></div>
+<ul class="swatches">
+<li>Occupied<b>${stats.occupied}</b></li><li>Available<b>${stats.free}</b></li><li>Reserved<b>${stats.reserved}</b></li><li>Maintenance<b>${stats.repairs}</b></li>
+</ul></div></c:when><c:otherwise><p>No beds yet. Open Rooms &amp; beds to get started.</p></c:otherwise></c:choose></section>

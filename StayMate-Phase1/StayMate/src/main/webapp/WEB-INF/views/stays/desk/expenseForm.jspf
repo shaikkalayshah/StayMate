@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+<s:task op="expense" record="${cost.expense_id}" label="Save expense">
+<div class="fields"><s:choices name="category" items="${kinds}" value="${cost.category}" label="Category"/>
+<s:field name="amount" type="number" label="Amount (₹)" value="${cost.amount}"/>
+<s:field name="date" type="date" label="Date" value="${empty cost?today:cost.expense_date}"/>
+<s:choices name="method" items="${methods}" value="${cost.payment_method}" label="Payment method"/>
+<s:field name="vendor" label="Vendor (optional)" value="${cost.vendor_name}" optional="yes"/>
+<s:field name="reference" label="Reference (optional)" value="${cost.transaction_reference}" optional="yes"/></div>
+<s:field name="description" label="Description" value="${cost.description}"/><s:image/></s:task>

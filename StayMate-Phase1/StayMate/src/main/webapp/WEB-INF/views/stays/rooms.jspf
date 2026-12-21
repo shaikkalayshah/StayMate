@@ -1,0 +1,32 @@
+<%@ page pageEncoding="UTF-8" %>
+<h2>Rooms &amp; beds</h2>
+<c:if test="${owner}"><details id="add-room" class="tile" ${empty rooms ? 'open' : ''}><summary>Add room</summary>
+<c:remove var="room" scope="page"/><%@ include file="roomForm.jspf" %></details></c:if>
+<p class="mt-3">Select a bed to see its status and available actions.</p>
+<c:if test="${empty rooms}">No rooms yet.</c:if>
+<c:forEach var="room" items="${rooms}">
+<c:if test="${empty previousFloor or previousFloor ne room.floor_number}"><h2 class="mt-4">Floor ${room.floor_number}</h2></c:if>
+<c:set var="previousFloor" value="${room.floor_number}"/>
+<section class="tile">
+<div class="line"><h3>Room <c:out value="${room.room_number}"/> · ${room.capacity} sharing</h3>
+<span class="pill">${room.room_status}</span></div>
+<c:set var="used" value="0"/><c:set var="vacant" value="0"/>
+<c:forEach var="b" items="${room.slots}"><c:if test="${b.bed_status eq 'OCCUPIED'}"><c:set var="used" value="${used+1}"/></c:if>
+<c:if test="${b.bed_status eq 'AVAILABLE'}"><c:set var="vacant" value="${vacant+1}"/></c:if></c:forEach>
+<p>₹${room.monthly_rent} per bed · ${room.ac_available ? 'AC' : 'Non-AC'} · ${used} occupied · ${vacant} available</p>
+<div class="beds">
+<c:forEach var="b" items="${room.slots}">
+<details class="bed ${b.bed_status}"><summary><c:out value="${b.bed_number}"/><small>${b.bed_status}</small></summary>
+<p>Deposit ₹${room.security_deposit}</p>
+<c:if test="${b.bed_status eq 'AVAILABLE'}"><a href="?tab=requests&amp;propertyId=${pid}&amp;bed=${b.bed_id}">Reserve for a request</a></c:if>
+<c:if test="${room.room_status eq 'ACTIVE' and (b.bed_status eq 'AVAILABLE' or b.bed_status eq 'MAINTENANCE')}">
+<s:action op="availability" label="${b.bed_status eq 'AVAILABLE' ? 'Maintenance' : 'Release bed'}" kind="quiet">
+<input type="hidden" name="bed" value="${b.bed_id}"><input type="hidden" name="status" value="${b.bed_status eq 'AVAILABLE' ? 'MAINTENANCE' : 'AVAILABLE'}">
+</s:action></c:if></details></c:forEach></div>
+<c:if test="${owner}"><details><summary>Edit rates and facilities</summary><%@ include file="roomForm.jspf" %></details></c:if>
+<div class="line">
+<s:action op="availability" kind="quiet" label="${room.room_status eq 'ACTIVE' ? 'Close for maintenance' : 'Reopen all beds'}" confirm="Apply this change to every bed in the room?">
+<input type="hidden" name="room" value="${room.room_id}"><input type="hidden" name="status" value="${room.room_status eq 'ACTIVE' ? 'MAINTENANCE' : 'ACTIVE'}"></s:action>
+<c:if test="${owner}"><s:action op="availability" label="Archive room" kind="quiet" confirm="Archive this room permanently?">
+<input type="hidden" name="room" value="${room.room_id}"><input type="hidden" name="status" value="ARCHIVED"></s:action></c:if>
+</div></section></c:forEach>

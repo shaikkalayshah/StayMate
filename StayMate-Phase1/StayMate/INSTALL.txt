@@ -1,0 +1,25 @@
+StayMate | Phases 9 and 10 together
+Update for an existing, working Phase 8 project in Eclipse
+
+1. Stop Tomcat in the Eclipse Servers tab. Back up the existing StayMate folder.
+2. Right-click StayMate in Eclipse. Choose Properties > Resource > Location.
+   Open that location in File Explorer. You should see pom.xml and src together.
+3. Extract this update outside the project. Copy its src folder into the folder
+   containing pom.xml. Merge the folders. Compare and save any local edits
+   before replacing matching files. Do not delete your src folder or create
+   another StayMate or src folder inside it.
+4. In Eclipse select StayMate and press F5. Wait for the Java build to finish.
+   In Servers right-click Tomcat 10.1, choose Publish, then Start.
+5. Sign in with your existing owner account at http://localhost:8081/StayMate/login
+   and press Ctrl+F5. Open Overview > View reports > Cash flow.
+   Select your property, choose the dates and click Apply.
+
+Only src is required to run the update. No database upgrade or password
+change is needed. Do not rerun schema.sql or sample-data.sql. The optional
+database/verify-9-10.sql only reads data. It is safe to leave it unused.
+
+docs/phase9-10.md has the report rules and troubleshooting.
+docs/changed-9-10.txt lists files to compare with personal edits.
+The README, docs, .github and .gitignore are for project documentation
+and optional repository setup. Keep your own local configuration.
+Use the full project archive separately for a clean setup or standalone WAR.

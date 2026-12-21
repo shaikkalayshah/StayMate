@@ -1,0 +1,56 @@
+StayMate | Phases 9 and 10 | Update inventory
+
+Relative to the project folder containing pom.xml. Merge src for runtime and tests.
+The other files are documentation, validation and optional build configuration.
+
+New or updated source files compared with Phase 8 plus the receipt fix
+
+src/main/java/com/staymate/dao/AnalyticsDao.java
+src/main/java/com/staymate/dao/OwnerReports.java
+src/main/java/com/staymate/dao/StayDao.java
+src/main/java/com/staymate/dao/WorkspaceDao.java
+src/main/java/com/staymate/service/ReportPeriod.java
+src/main/java/com/staymate/servlet/WorkspaceServlet.java
+src/main/webapp/WEB-INF/views/common/header.jspf
+src/main/webapp/WEB-INF/views/stays/dashboard.jsp
+src/main/webapp/WEB-INF/views/stays/desk/notices.jsp
+src/main/webapp/WEB-INF/views/stays/desk/rent.jsp
+src/main/webapp/WEB-INF/views/stays/issues.jspf
+src/main/webapp/WEB-INF/views/stays/occupancy.jspf
+src/main/webapp/WEB-INF/views/stays/overview.jspf
+src/main/webapp/WEB-INF/views/stays/portfolio.jspf
+src/main/webapp/WEB-INF/views/stays/reports.jsp
+src/main/webapp/WEB-INF/views/stays/resident.jsp
+src/main/webapp/WEB-INF/views/stays/rooms.jspf
+src/main/webapp/WEB-INF/views/stays/staff.jsp
+src/main/webapp/WEB-INF/views/stays/trend.jspf
+src/main/webapp/assets/css/dashboard.css
+src/main/webapp/assets/fonts/Inter_400Regular.ttf
+src/main/webapp/assets/fonts/Inter_700Bold.ttf
+src/main/webapp/assets/fonts/OFL.txt
+src/main/webapp/assets/images/courtyard.svg
+src/main/webapp/assets/js/dashboard.js
+src/main/webapp/assets/js/stays.js
+src/test/java/com/staymate/AnalyticsTest.java
+src/test/java/com/staymate/ReportDatabaseIT.java
+
+Receipt compatibility files (unchanged if you already installed the PDF fix)
+
+src/main/java/com/staymate/dao/DeskDao.java
+src/main/webapp/WEB-INF/views/stays/desk/payments.jsp
+src/main/webapp/WEB-INF/views/stays/receipt.jsp
+src/main/webapp/assets/css/receipt.css
+src/main/webapp/assets/js/receipt.js
+
+Instructions, optional validation, documentation and repository files
+
+.github/workflows/build.yml
+.gitignore
+INSTALL.txt
+README.md
+database/verify-9-10.sql
+docs/architecture.md
+docs/changed-9-10.txt
+docs/phase9-10.md
+docs/smoke-test.ps1
+docs/testing-checklist.md

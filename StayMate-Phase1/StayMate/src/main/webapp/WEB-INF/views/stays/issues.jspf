@@ -1,0 +1,7 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="board">
+<div class="boardTop"><h2>Complaints</h2><a href="?tab=complaints${suffix}">View all →</a></div>
+<c:choose><c:when test="${empty issueMix}"><p>No complaints to display.</p></c:when><c:otherwise>
+<ul class="issueBars"><c:forEach items="${issueMix}" var="mix"><li>
+<span>${mix.label}</span><b>${mix.n}</b></li></c:forEach></ul>
+</c:otherwise></c:choose></section>
