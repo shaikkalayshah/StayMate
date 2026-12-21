@@ -35,6 +35,22 @@ public final class StayDao {
             }
         }
     }
+    /** Use Connector/J streaming mode for large read-only CSV exports. */
+    public void stream(String query,java.util.function.Consumer<Row> consume,Object... args) throws SQLException {
+        try(var statement=c.prepareStatement(query,ResultSet.TYPE_FORWARD_ONLY,ResultSet.CONCUR_READ_ONLY)){
+            statement.setFetchSize(Integer.MIN_VALUE);
+            bind(statement,args);
+            try(var rs=statement.executeQuery()){
+                var meta=rs.getMetaData();
+                while(rs.next()){
+                    Row row=new Row();
+                    for(int i=1;i<=meta.getColumnCount();i++)row.put(meta.getColumnLabel(i),rs.getObject(i));
+                    consume.accept(row);
+                }
+            }
+        }
+    }
+
     public Row first(String sql,Object... args) throws SQLException {
         var rows=list(sql,args);
         return rows.isEmpty()?null:rows.get(0);

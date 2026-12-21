@@ -59,6 +59,9 @@ public final class PropertyService {
                 check(d.first("SELECT allocation_id FROM allocations WHERE property_id=? AND active_bed IS NOT NULL LIMIT 1",p)==null
                     && d.first("SELECT request_id FROM accommodation_requests WHERE property_id=? AND request_status IN ('PENDING','APPROVED') LIMIT 1",p)==null,
                     "Resolve all open requests and check out active residents before archiving.");
+                check(d.first("SELECT invoice_id FROM invoices WHERE property_id=? AND invoice_status<>'CANCELLED' AND outstanding_amount>0 LIMIT 1",p)==null
+                    && d.first("SELECT s.checkout_request_id FROM checkout_settlements s JOIN checkout_requests q USING(checkout_request_id) JOIN allocations a USING(allocation_id) WHERE a.property_id=? AND s.refund_due>0 LIMIT 1",p)==null,
+                    "Resolve outstanding rent and deposit refunds before archiving.");
                 d.change("UPDATE properties SET publication_status='UNPUBLISHED',property_status='ARCHIVED' WHERE property_id=?",p);
                 d.change("UPDATE property_managers SET active=0 WHERE property_id=?",p);
             }

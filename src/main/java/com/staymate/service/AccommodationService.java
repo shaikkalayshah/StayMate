@@ -201,10 +201,12 @@ public final class AccommodationService {
         String notes=f.text("reason",500,true);
         if(deduct.signum()>0) deposit(id,uid,actor,"DEDUCTION",deduct,notes,null);
         if(refund.signum()>0) deposit(id,uid,actor,"REFUND",refund,notes,f.text("reference",120,true));
+        BillingService.ensureCheckoutInvoice(d,p,actor,uid);
         Row inv=d.first("""
             SELECT i.*,a.joining_date,a.agreed_monthly_rent FROM invoices i JOIN allocations a USING(allocation_id)
             WHERE i.resident_id=? AND i.property_id=? AND i.billing_month=? AND i.invoice_status<>'CANCELLED' FOR UPDATE
             """,uid,p,now.withDayOfMonth(1));
+        check(d.first("SELECT payment_id FROM payments t JOIN invoices i USING(invoice_id) WHERE i.resident_id=? AND i.property_id=? AND t.verification_status='PENDING_VERIFICATION' LIMIT 1",uid,p)==null,"Review pending payments before checkout.");
         BigDecimal credit=BigDecimal.ZERO;
         if(inv!=null) {
             LocalDate start=LocalDate.parse(inv.str("joining_date"));
@@ -212,16 +214,22 @@ public final class AccommodationService {
             BigDecimal base=prorate(inv.money("agreed_monthly_rent"),now.getDayOfMonth()-first+1,now.lengthOfMonth());
             if(inv.money("base_rent").compareTo(base)>0) {
                 BigDecimal delta=inv.money("base_rent").subtract(base).min(inv.money("total_amount"));
-                if(inv.money("paid_amount").signum()==0) {
-                    d.change("UPDATE invoices SET base_rent=base_rent-?,invoice_status=? WHERE invoice_id=?",delta,
-                        inv.money("total_amount").compareTo(delta)==0?"PAID":inv.str("invoice_status"),inv.id("invoice_id"));
-                } else credit=delta;
+                // Offset unpaid rent first. Keep verified payments intact and disclose
+                // only the excess already paid as a separate credit in the settlement.
+                BigDecimal adjustment=delta.min(inv.money("outstanding_amount"));
+                credit=delta.subtract(adjustment);
+                if(adjustment.signum()>0) {
+                    d.change("UPDATE invoices SET base_rent=base_rent-?,invoice_status=? WHERE invoice_id=?",adjustment,
+                        inv.money("outstanding_amount").compareTo(adjustment)==0?"PAID":inv.str("invoice_status"),inv.id("invoice_id"));
+                }
             }
         }
         BigDecimal rentDue=d.require("SELECT COALESCE(SUM(outstanding_amount),0.00) balance FROM invoices WHERE resident_id=? AND property_id=? AND invoice_status<>'CANCELLED'",uid,p).money("balance");
         d.change("INSERT INTO checkout_settlements(checkout_request_id,held,deduction,refunded,rent_due,rent_credit,notes) VALUES(?,?,?,?,?,?,?)",request,held,deduct,refund,rentDue,credit,notes);
         d.change("UPDATE allocations SET allocation_status='CHECKED_OUT',actual_checkout_date=? WHERE allocation_id=?",now,id);
         bed(a.id("bed_id"),"OCCUPIED","AVAILABLE");
+        d.change("UPDATE visitors SET visitor_status='CANCELLED' WHERE resident_id=? AND property_id=? AND visitor_status IN ('REQUESTED','APPROVED')",uid,p);
+        d.change("UPDATE leave_requests l JOIN allocations al USING(allocation_id) SET l.leave_status='CANCELLED' WHERE al.property_id=? AND l.resident_id=? AND l.leave_status IN ('PENDING','APPROVED')",p,uid);
         d.change("""
             UPDATE checkout_requests SET request_status='COMPLETED',reviewed_by=?,decision_reason=?,completed_at=NOW(),
             notice_period_status=IF(notice_period_status='SHORT','WAIVED',notice_period_status) WHERE checkout_request_id=?

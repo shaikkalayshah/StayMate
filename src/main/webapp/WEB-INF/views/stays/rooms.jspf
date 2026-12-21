@@ -1,6 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <h2>Rooms &amp; beds</h2>
-<c:if test="${owner}"><details class="tile" ${empty rooms ? 'open' : ''}><summary>Add room</summary>
+<c:if test="${owner}"><details id="add-room" class="tile" ${empty rooms ? 'open' : ''}><summary>Add room</summary>
 <c:remove var="room" scope="page"/><%@ include file="roomForm.jspf" %></details></c:if>
 <p class="mt-3">Select a bed to see its status and available actions.</p>
 <c:if test="${empty rooms}">No rooms yet.</c:if>
